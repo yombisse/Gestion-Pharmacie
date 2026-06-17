@@ -20,6 +20,13 @@ Route::get('/logout',[ClientController::class,'logout_fonction']);
 Route::post('/logout', [ClientController::class, 'logout_fonction'])->name('logout');
 //tableau de board admin
 Route::get('/admin',[UserController::class,'admin_board']);
+//gestion des utilisateurs (CRUD)
+Route::get('/users',[UserController::class,'index'])->name('users.index');
+Route::get('/users/create',[UserController::class,'create'])->name('users.create');
+Route::post('/users',[UserController::class,'store'])->name('users.store');
+Route::get('/users/{user}/edit',[UserController::class,'edit'])->name('users.edit');
+Route::put('/users/{user}',[UserController::class,'update'])->name('users.update');
+Route::delete('/users/{user}',[UserController::class,'destroy'])->name('users.destroy');
 //tableau de board employee
 Route::get('/employee',[ClientController::class,'gestionnaire']);
 //tableau de board client

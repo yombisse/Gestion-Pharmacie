@@ -7,9 +7,99 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    /**
+     * Affiche la liste des utilisateurs présents dans la base.
+     */
+    public function index()
+    {
+        $users = User::with('roles')->latest()->get();
+        return view('users.index', compact('users'));
+    }
+
+    /**
+     * Affiche le formulaire d'ajout d'un nouvel utilisateur.
+     */
+    public function create()
+    {
+        $roles = Role::pluck('name');
+        return view('users.create', compact('roles'));
+    }
+
+    /**
+     * Enregistre un nouvel utilisateur dans la base.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'firstname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8',
+            'role' => 'required|string|exists:roles,name',
+        ]);
+
+        $user = new User();
+        $user->name = $request->name;
+        $user->firstname = $request->firstname;
+        $user->email = $request->email;
+        $user->password = bcrypt($request->password);
+        $user->save();
+
+        $user->assignRole($request->role);
+
+        return redirect()->route('users.index')->with('status', 'Utilisateur ajouté avec succès.');
+    }
+
+    /**
+     * Affiche le formulaire de modification d'un utilisateur.
+     */
+    public function edit(User $user)
+    {
+        $roles = Role::pluck('name');
+        return view('users.edit', compact('user', 'roles'));
+    }
+
+    /**
+     * Met à jour un utilisateur existant.
+     */
+    public function update(Request $request, User $user)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'firstname' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'password' => 'nullable|string|min:8',
+            'role' => 'required|string|exists:roles,name',
+        ]);
+
+        $user->name = $request->name;
+        $user->firstname = $request->firstname;
+        $user->email = $request->email;
+
+        if ($request->filled('password')) {
+            $user->password = bcrypt($request->password);
+        }
+
+        $user->save();
+
+        $user->syncRoles([$request->role]);
+
+        return redirect()->route('users.index')->with('status', 'Utilisateur modifié avec succès.');
+    }
+
+    /**
+     * Supprime un utilisateur.
+     */
+    public function destroy(User $user)
+    {
+        $user->delete();
+        return redirect()->route('users.index')->with('status', 'Utilisateur supprimé avec succès.');
+    }
+
     public function login_form(Request $request) {
         if ($request->session()->get('user')) {
             return redirect("/profile_personnel")->with("status", "Vous êtes déjà connecté(e).");

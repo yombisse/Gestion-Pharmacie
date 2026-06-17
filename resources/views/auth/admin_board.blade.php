@@ -85,7 +85,7 @@
                 <a href="#" class="nav-link text-white"><i class="bi bi-clipboard-data me-2"></i>Statistiques</a>
             </li>
             <li class="nav-item">
-                <a href="#" class="nav-link text-white"><i class="bi bi-person-lines-fill me-2"></i>Utilisateurs</a>
+                <a href="{{ route('users.index') }}" class="nav-link text-white"><i class="bi bi-person-lines-fill me-2"></i>Utilisateurs</a>
             </li>
 
             <li class="nav-item">
